@@ -290,7 +290,7 @@ int popup_find_file(char *out, size_t size)
         refresh();
 
         int k = ui_getkey();
-        if (k == K_ESC || k == CTRL('q') || k == CTRL('c') || k == CTRL('p'))
+        if (k == K_ESC || k == CTRL('w') || k == CTRL('q') || k == CTRL('c') || k == CTRL('p'))
             break;
         if (ui_is_enter(k)) {
             if (n > 0) {
@@ -487,7 +487,7 @@ int popup_grep(const char *prefill, char *path, size_t psize, int *line,
         refresh();
 
         int k = ui_getkey();
-        if (k == K_ESC || k == CTRL('q') || k == CTRL('c') || k == CTRL('g'))
+        if (k == K_ESC || k == CTRL('w') || k == CTRL('q') || k == CTRL('c') || k == CTRL('g'))
             break;
         if (ui_is_enter(k)) {
             if (changed || nhits == 0) {

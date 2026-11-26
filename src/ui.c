@@ -224,7 +224,7 @@ int ui_prompt(const char *label, char *buf, size_t size, int replace,
         int k = ui_getkey();
         if (ui_is_enter(k))
             return 1;
-        if (k == K_ESC || k == CTRL('q') || k == CTRL('c'))
+        if (k == K_ESC || k == CTRL('w') || k == CTRL('q') || k == CTRL('c'))
             return 0;
         if (ui_edit_field(buf, size, k, &replace) && on_change)
             on_change(buf, ctx);

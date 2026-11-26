@@ -39,7 +39,7 @@ static void draw_status(void)
         right[0] = '\0';
     }
     if (!msg[0])
-        msg = "^P file  ^G grep  ^F find  ^S save  ^Q quit";
+        msg = "^P file  ^G grep  ^F find  ^S save  ^W quit";
 
     attrset(COLOR_PAIR(CP_STATUS));
     mvhline(y, 0, ' ', COLS);
@@ -257,7 +257,7 @@ int main(int argc, char **argv)
             continue;
         ui_clear_msg();
 
-        if (k == CTRL('q')) {
+        if (k == CTRL('w')) {
             if (confirm_discard())
                 break;
         } else if (k == CTRL('s')) {
@@ -279,7 +279,7 @@ int main(int argc, char **argv)
         } else if (k == CTRL('b')) {
             show_tree = !show_tree;
             focus = show_tree ? focus : FOCUS_EDITOR;
-        } else if (k == CTRL('w')) {
+        } else if (k == CTRL('e')) {
             ed_set_wrap(&ed, !ed.wrap);
             ui_msg("Line wrap %s", ed.wrap ? "on" : "off");
         } else if (k == CTRL('t')) {

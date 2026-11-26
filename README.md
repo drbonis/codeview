@@ -7,7 +7,7 @@ A minimal terminal code navigator and editor, written in C with ncurses.
 - Find text in the open file, with all matches highlighted (`Ctrl+F`)
 - Search text in all files of the folder (`Ctrl+G`), using ripgrep when it
   is installed, or a built-in search when it is not
-- Long lines wrap at word boundaries (`Ctrl+W` turns wrapping off)
+- Long lines wrap at word boundaries (`Ctrl+E` turns wrapping off)
 - Basic editing and saving (UTF-8 support)
 
 ## Build and install
@@ -43,8 +43,8 @@ The root folder is the start folder. All searches use the root folder.
 | `Esc` | Remove the search highlight |
 | `Ctrl+L` | Go to line |
 | `Ctrl+S` | Save |
-| `Ctrl+Q` | Quit (asks if there are unsaved changes) |
-| `Ctrl+W` | Line wrap on / off (on at start) |
+| `Ctrl+W` | Quit (asks if there are unsaved changes) |
+| `Ctrl+E` | Line wrap on / off (on at start) |
 | `Ctrl+B` | Show / hide the file tree |
 | `Ctrl+T` | Move focus between the file tree and the editor (`Tab` also leaves the tree) |
 | `F5` | Reload the file tree |
@@ -52,7 +52,8 @@ The root folder is the start folder. All searches use the root folder.
 In the file tree: arrows move, `Enter` opens a file or opens/closes a folder,
 `Right` opens a folder, `Left` closes a folder or moves to its parent.
 
-In text fields: `Backspace` deletes, `Ctrl+U` clears the field. When the
+In popups and text fields, `Esc` (or `Ctrl+W`) closes them.
+`Backspace` deletes, `Ctrl+U` clears the field. When the
 text is shown selected (reverse colors), the first key you type replaces it.
 
 ### Search rules
