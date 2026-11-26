@@ -37,6 +37,11 @@ void ui_clear_msg(void);
  * coloff, clipped to width. Every match of hl is drawn with hl_attr. */
 void ui_draw_text(int y, int x, int width, const char *s, int len, int coloff,
                   const char *hl, int icase, attr_t base, attr_t hl_attr);
+/* Same, but draw only the bytes from..to of s. Matches are still found in
+ * the whole line, so a match cut by a wrapped row stays highlighted. */
+void ui_draw_text_range(int y, int x, int width, const char *s, int len, int from,
+                        int to, int coloff, const char *hl, int icase, attr_t base,
+                        attr_t hl_attr);
 
 /* Edit a one-line text field. Returns 1 if the key changed the text.
  * If *replace is set, the first typed character replaces the old text. */

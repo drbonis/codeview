@@ -244,6 +244,7 @@ int main(int argc, char **argv)
 
     ui_init();
     ui_redraw = redraw;
+    ed_set_wrap(&ed, 1);
     tree_load(&tree);
     if (file[0])
         open_file(file, 0);
@@ -278,6 +279,9 @@ int main(int argc, char **argv)
         } else if (k == CTRL('b')) {
             show_tree = !show_tree;
             focus = show_tree ? focus : FOCUS_EDITOR;
+        } else if (k == CTRL('w')) {
+            ed_set_wrap(&ed, !ed.wrap);
+            ui_msg("Line wrap %s", ed.wrap ? "on" : "off");
         } else if (k == CTRL('t')) {
             if (focus == FOCUS_EDITOR) {
                 show_tree = 1;

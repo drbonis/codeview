@@ -7,6 +7,7 @@ A minimal terminal code navigator and editor, written in C with ncurses.
 - Find text in the open file, with all matches highlighted (`Ctrl+F`)
 - Search text in all files of the folder (`Ctrl+G`), using ripgrep when it
   is installed, or a built-in search when it is not
+- Long lines wrap at word boundaries (`Ctrl+W` turns wrapping off)
 - Basic editing and saving (UTF-8 support)
 
 ## Build and install
@@ -43,6 +44,7 @@ The root folder is the start folder. All searches use the root folder.
 | `Ctrl+L` | Go to line |
 | `Ctrl+S` | Save |
 | `Ctrl+Q` | Quit (asks if there are unsaved changes) |
+| `Ctrl+W` | Line wrap on / off (on at start) |
 | `Ctrl+B` | Show / hide the file tree |
 | `Ctrl+T` | Move focus between the file tree and the editor (`Tab` also leaves the tree) |
 | `F5` | Reload the file tree |
@@ -65,7 +67,8 @@ text is shown selected (reverse colors), the first key you type replaces it.
 
 - No undo, no text selection, no copy/paste inside the app (use the terminal's paste).
 - No syntax colors.
-- Tabs are shown 4 columns wide and are saved as tab characters.
+- Tabs are shown 4 columns wide and are saved as tab characters. In a
+  wrapped line, tab stops count from the start of each screen row.
 - Binary files are not opened.
 
 ## Source files

@@ -112,6 +112,13 @@ void ui_clear_msg(void)
 void ui_draw_text(int y, int x, int width, const char *s, int len, int coloff,
                   const char *hl, int icase, attr_t base, attr_t hl_attr)
 {
+    ui_draw_text_range(y, x, width, s, len, 0, len, coloff, hl, icase, base, hl_attr);
+}
+
+void ui_draw_text_range(int y, int x, int width, const char *s, int len, int from,
+                        int to, int coloff, const char *hl, int icase, attr_t base,
+                        attr_t hl_attr)
+{
     unsigned char *mark = NULL;
     int qlen = hl ? (int)strlen(hl) : 0;
 
@@ -124,8 +131,8 @@ void ui_draw_text(int y, int x, int width, const char *s, int len, int coloff,
         }
     }
 
-    int i = 0, v = 0, nb, cp;
-    while (i < len) {
+    int i = from, v = 0, nb, cp;
+    while (i < to) {
         int w = char_width(s, len, i, v, &nb);
         if (v + w <= coloff) {
             v += w;
