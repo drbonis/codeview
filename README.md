@@ -92,6 +92,12 @@ text is shown selected (reverse colors), the first key you type replaces it.
 tmux, converts the screen to HTML (`tools/ansi2html.py`) and takes a picture
 with headless Chrome. It needs tmux, python3 and google-chrome or chromium.
 
+## Making a release
+
+`tools/release.sh v1.2.3 notes.md` builds the Linux x86_64 archive, checks
+that the binary runs, and publishes a GitHub release with the archive and a
+`SHA256SUMS` file. It stops if `main` has uncommitted or unpushed changes.
+
 ## Source files
 
 | File | Content |

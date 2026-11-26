@@ -74,7 +74,9 @@ static int cursor_vcol(Editor *e)
     Line *l = &e->buf.lines[e->cy];
     if (!e->wrap)
         return byte_to_vcol(l->s, l->len, e->cx);
-    int st = segs[seg_of(wrap_line(l, text_width(e)), e->cx)];
+    /* separate statement: wrap_line() may allocate or move segs */
+    int n = wrap_line(l, text_width(e));
+    int st = segs[seg_of(n, e->cx)];
     return byte_to_vcol(l->s + st, l->len - st, e->cx - st);
 }
 
