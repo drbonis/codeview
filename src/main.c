@@ -39,7 +39,7 @@ static void draw_status(void)
         right[0] = '\0';
     }
     if (!msg[0])
-        msg = "F1 help  ^P file  ^G grep  ^F find  ^S save  ^W quit";
+        msg = "F1/^K help  ^P file  ^G grep  ^F find  ^S save  ^W quit";
 
     attrset(COLOR_PAIR(CP_STATUS));
     mvhline(y, 0, ' ', COLS);

@@ -2,6 +2,8 @@
 
 A minimal terminal code navigator and editor, written in C with ncurses.
 
+![codeview: file tree on the left, src/editor.c open with a search match highlighted](docs/screenshot.png)
+
 - File tree on the left
 - Find a file by part of its name (`Ctrl+P`)
 - Find text in the open file, with all matches highlighted (`Ctrl+F`)
@@ -10,7 +12,18 @@ A minimal terminal code navigator and editor, written in C with ncurses.
 - Long lines wrap at word boundaries (`Ctrl+E` turns wrapping off)
 - Basic editing and saving (UTF-8 support)
 
-## Build and install
+## Install a release binary
+
+Each [release](https://github.com/drbonis/codeview/releases) has a ready-made
+binary for Linux x86_64 (built on Ubuntu 22.04; needs glibc 2.35 or newer and
+the ncurses runtime library `libncursesw6`, which most systems already have):
+
+```bash
+tar xzf codeview-*-linux-x86_64.tar.gz
+install -m 755 codeview-*/codeview ~/.local/bin/
+```
+
+## Build and install from source
 
 ```bash
 sudo apt install build-essential libncurses-dev   # build dependencies
@@ -72,6 +85,12 @@ text is shown selected (reverse colors), the first key you type replaces it.
 - Tabs are shown 4 columns wide and are saved as tab characters. In a
   wrapped line, tab stops count from the start of each screen row.
 - Binary files are not opened.
+
+## Screenshot
+
+`tools/screenshot.sh` makes `docs/screenshot.png` again. It runs codeview in
+tmux, converts the screen to HTML (`tools/ansi2html.py`) and takes a picture
+with headless Chrome. It needs tmux, python3 and google-chrome or chromium.
 
 ## Source files
 
