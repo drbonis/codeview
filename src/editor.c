@@ -270,6 +270,7 @@ static void draw_welcome(int top, int left, int h, int w)
     static const char *lines[] = {
         "codeview - minimal code navigator",
         "",
+        "F1      help: list of all keys (also Ctrl+K)",
         "Ctrl+P  find file by name",
         "Ctrl+G  search text in all files",
         "Ctrl+F  find in this file (F3 / Shift+F3 next / previous)",

@@ -39,7 +39,7 @@ static void draw_status(void)
         right[0] = '\0';
     }
     if (!msg[0])
-        msg = "^P file  ^G grep  ^F find  ^S save  ^W quit";
+        msg = "F1 help  ^P file  ^G grep  ^F find  ^S save  ^W quit";
 
     attrset(COLOR_PAIR(CP_STATUS));
     mvhline(y, 0, ' ', COLS);
@@ -203,6 +203,90 @@ static void search_all(void)
     ed_goto(&ed, ed.cy + 1, p > 0 ? p : 0);
 }
 
+/* ---------- help screen ---------- */
+
+static const struct {
+    const char *key; /* NULL: section title */
+    const char *text;
+} help[] = {
+    {NULL, "Files and search"},
+    {"Ctrl+P", "Find file by name"},
+    {"Ctrl+G", "Search text in all files (Enter: search, Enter again: open)"},
+    {"Ctrl+F", "Find in this file (starts with the word under the cursor)"},
+    {"F3 / Ctrl+N", "Next match"},
+    {"Shift+F3 / Ctrl+R", "Previous match"},
+    {"Esc", "Remove the search highlight"},
+    {NULL, "Editor"},
+    {"Arrows, Home, End", "Move the cursor (Home: first non-blank, then column 1)"},
+    {"PgUp / PgDn", "Move one page"},
+    {"Ctrl+L", "Go to line"},
+    {"Ctrl+S", "Save"},
+    {"Ctrl+E", "Line wrap on / off"},
+    {"Ctrl+W", "Quit (asks if there are unsaved changes)"},
+    {NULL, "Panels"},
+    {"Ctrl+T", "Switch focus: file list / editor"},
+    {"Ctrl+B", "Show / hide the file list"},
+    {"F5", "Reload the file list"},
+    {NULL, "File list"},
+    {"Up / Down, PgUp / PgDn", "Move"},
+    {"Enter", "Open file, or open / close folder"},
+    {"Right / Left", "Open folder / close folder or go to parent"},
+    {"Tab", "Go to the editor"},
+    {NULL, "Popups and prompts"},
+    {"Esc / Ctrl+W", "Close"},
+    {"Up / Down, PgUp / PgDn", "Move in the result list"},
+    {"Ctrl+U", "Clear the text field"},
+    {NULL, "Help"},
+    {"F1 / Ctrl+K", "Show this help"},
+};
+
+static void show_help(void)
+{
+    int n = (int)(sizeof(help) / sizeof(help[0])), top = 0;
+    curs_set(0);
+    for (;;) {
+        int h = LINES - 1, maxtop = n - h > 0 ? n - h : 0;
+        if (top > maxtop)
+            top = maxtop;
+        if (top < 0)
+            top = 0;
+
+        erase();
+        attrset(COLOR_PAIR(CP_TITLE) | A_BOLD);
+        mvhline(0, 0, ' ', COLS);
+        mvaddnstr(0, 1, maxtop > 0 ? "Keys  (Up / Down scroll, any other key closes)"
+                                   : "Keys  (press any key to close)", COLS - 2);
+        for (int r = 0; r < h && top + r < n; r++) {
+            int i = top + r;
+            char line[256];
+            if (!help[i].key) {
+                attrset(COLOR_PAIR(CP_DIR) | A_BOLD);
+                snprintf(line, sizeof(line), " %s", help[i].text);
+            } else {
+                attrset(A_NORMAL);
+                snprintf(line, sizeof(line), "   %-24s %s", help[i].key, help[i].text);
+            }
+            mvaddnstr(1 + r, 0, line, COLS);
+        }
+        attrset(A_NORMAL);
+        refresh();
+
+        int k = ui_getkey();
+        if (k == FK(KEY_UP) && top > 0)
+            top--;
+        else if (k == FK(KEY_DOWN) && top < maxtop)
+            top++;
+        else if (k == FK(KEY_PPAGE))
+            top -= h - 1;
+        else if (k == FK(KEY_NPAGE))
+            top += h - 1;
+        else if (k == FK(KEY_UP) || k == FK(KEY_DOWN) || k == FK(KEY_RESIZE) || k < 0)
+            continue;
+        else
+            break;
+    }
+}
+
 static void save_file(void)
 {
     char err[PATH_MAX + 128];
@@ -274,6 +358,8 @@ int main(int argc, char **argv)
             find_next(1);
         } else if (k == FK(KEY_F(15)) || k == CTRL('r')) {
             find_next(-1);
+        } else if (k == FK(KEY_F(1)) || k == CTRL('k')) {
+            show_help();
         } else if (k == CTRL('l')) {
             goto_line();
         } else if (k == CTRL('b')) {

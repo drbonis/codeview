@@ -35,6 +35,7 @@ The root folder is the start folder. All searches use the root folder.
 
 | Key | Action |
 |---|---|
+| `F1` / `Ctrl+K` | Help: show the list of all keys |
 | `Ctrl+P` | Find file by name (part of the name, or of the path) |
 | `Ctrl+G` | Search text in all files. Enter runs the search; Enter again opens the selected result |
 | `Ctrl+F` | Find in the open file. Starts with the word under the cursor |
