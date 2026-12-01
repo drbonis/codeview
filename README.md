@@ -61,10 +61,17 @@ The root folder is the start folder. All searches use the root folder.
 | `Ctrl+E` | Line wrap on / off (on at start) |
 | `Ctrl+B` | Show / hide the file tree |
 | `Ctrl+T` | Move focus between the file tree and the editor (`Tab` also leaves the tree) |
-| `F5` | Reload the file tree |
+| `F5` | Reload the file tree (it also reloads by itself as you use it) |
 
-In the file tree: arrows move, `Enter` opens a file or opens/closes a folder,
-`Right` opens a folder, `Left` closes a folder or moves to its parent.
+In the file tree: arrows move, and the selected file is shown in the editor
+while you stay in the tree. `Enter` moves to the editor to edit the file, or
+opens/closes a folder. `Right` opens a folder, `Left` closes a folder or moves
+to its parent. If the open file has unsaved changes, moving does not switch
+files; press `Enter` to open the other file.
+
+The file tree is read again from disk after each key in the tree, after
+opening a file and after saving, so new and deleted files show up. Open
+folders and the selection are kept.
 
 In popups and text fields, `Esc` (or `Ctrl+W`) closes them.
 `Backspace` deletes, `Ctrl+U` clears the field. When the
@@ -94,7 +101,8 @@ with headless Chrome. It needs tmux, python3 and google-chrome or chromium.
 
 ## Making a release
 
-`tools/release.sh v1.2.3 notes.md` builds the Linux x86_64 archive, checks
+`tools/release.sh v1.2.3 notes.md` builds the Linux x86_64 archive in an
+Ubuntu 22.04 Docker container (so it needs only glibc 2.35), checks
 that the binary runs, and publishes a GitHub release with the archive and a
 `SHA256SUMS` file. It stops if `main` has uncommitted or unpushed changes.
 

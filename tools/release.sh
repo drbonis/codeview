@@ -4,7 +4,9 @@
 # Usage: tools/release.sh VERSION NOTES_FILE
 #   e.g. tools/release.sh v0.1.1 /tmp/notes.md
 #
-# Needs: a clean, pushed main branch and the GitHub CLI (gh) logged in.
+# Needs: a clean, pushed main branch, the GitHub CLI (gh) logged in, and
+# Docker. The binary is built in an Ubuntu 22.04 container so it runs with
+# glibc 2.35 or newer, whatever system runs this script.
 set -euo pipefail
 
 VERSION=${1:?usage: tools/release.sh VERSION NOTES_FILE}
@@ -24,10 +26,17 @@ NAME="codeview-$VERSION-linux-x86_64"
 OUT=$(mktemp -d)
 trap 'rm -rf "$OUT"' EXIT
 
-make -s clean
-make -s
 mkdir "$OUT/$NAME"
-cp codeview README.md "$OUT/$NAME/"
+git archive HEAD | docker run --rm -i ubuntu:22.04 sh -c '
+    set -e
+    apt-get update -qq >/dev/null
+    DEBIAN_FRONTEND=noninteractive apt-get install -y -qq build-essential libncurses-dev >/dev/null
+    mkdir /src && cd /src && tar x && make -s >&2 && cat codeview' > "$OUT/$NAME/codeview"
+chmod 755 "$OUT/$NAME/codeview"
+NEED=$(objdump -T "$OUT/$NAME/codeview" | grep -o 'GLIBC_[0-9.]*' | sort -uV | tail -1)
+[ "$(printf '%s\nGLIBC_2.35\n' "$NEED" | sort -V | tail -1)" = GLIBC_2.35 ] ||
+    { echo "binary needs $NEED, more than GLIBC_2.35" >&2; exit 1; }
+cp README.md "$OUT/$NAME/"
 strip "$OUT/$NAME/codeview"
 "$OUT/$NAME/codeview" --help >/dev/null # the packed binary must run
 tar -C "$OUT" -czf "$OUT/$NAME.tar.gz" "$NAME"
