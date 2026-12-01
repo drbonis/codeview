@@ -191,3 +191,47 @@ const char *tree_selected_file(const Tree *t)
         return NULL;
     return t->e[t->sel].path;
 }
+
+void tree_refresh(Tree *t)
+{
+    /* remember the open folders and the selected entry */
+    int nopen = 0;
+    char **open = xrealloc(NULL, sizeof(char *) * (size_t)(t->n ? t->n : 1));
+    for (int i = 0; i < t->n; i++)
+        if (t->e[i].expanded)
+            open[nopen++] = xstrdup(t->e[i].path);
+    char *sel_path = t->n ? xstrdup(t->e[t->sel].path) : NULL;
+    int old_sel = t->sel, old_top = t->top;
+
+    tree_load(t);
+    /* entries inserted by expand() come right after i, so nested open
+     * folders are reached later in the same loop */
+    for (int i = 0; i < t->n; i++) {
+        if (!t->e[i].is_dir)
+            continue;
+        for (int j = 0; j < nopen; j++) {
+            if (!strcmp(open[j], t->e[i].path)) {
+                expand(t, i);
+                break;
+            }
+        }
+    }
+
+    t->sel = old_sel < t->n ? old_sel : t->n - 1;
+    if (sel_path) {
+        for (int i = 0; i < t->n; i++) {
+            if (!strcmp(t->e[i].path, sel_path)) {
+                t->sel = i;
+                break;
+            }
+        }
+    }
+    if (t->sel < 0)
+        t->sel = 0;
+    t->top = old_top < t->n ? old_top : 0;
+
+    for (int j = 0; j < nopen; j++)
+        free(open[j]);
+    free(open);
+    free(sel_path);
+}

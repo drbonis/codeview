@@ -19,6 +19,8 @@ typedef struct {
 
 void tree_load(Tree *t);
 void tree_free(Tree *t);
+/* Re-read the folders from disk, keeping open folders and the selection. */
+void tree_refresh(Tree *t);
 void tree_draw(Tree *t, int top, int left, int h, int w, int focused,
                const char *open_path);
 /* Handle a key. Returns the path of a file to open, or NULL. */

@@ -112,6 +112,7 @@ static int open_file(const char *path, int line)
         ui_msg("%s", err);
         return 0;
     }
+    tree_refresh(&tree);
     focus = FOCUS_EDITOR;
     return 1;
 }
@@ -312,6 +313,7 @@ static void save_file(void)
         ui_msg("%s", err);
     else
         ui_msg("Saved %s (%d lines)", ed.buf.path, ed.buf.nlines);
+    tree_refresh(&tree); /* the file may be new */
 }
 
 static int setup_root(int argc, char **argv, char *file, size_t fsize)
@@ -392,7 +394,7 @@ int main(int argc, char **argv)
                 focus = FOCUS_EDITOR;
             }
         } else if (k == FK(KEY_F(5))) {
-            tree_load(&tree);
+            tree_refresh(&tree);
             ui_msg("File tree reloaded");
         } else if (k == K_ESC) {
             ed.search[0] = '\0';
@@ -408,8 +410,11 @@ int main(int argc, char **argv)
                     char copy[PATH_MAX];
                     snprintf(copy, sizeof(copy), "%s", path);
                     open_file(copy, 0);
-                } else if (tree.sel != old_sel) {
-                    preview_selected();
+                } else {
+                    /* show files added or removed on disk since the last key */
+                    tree_refresh(&tree);
+                    if (tree.sel != old_sel)
+                        preview_selected();
                 }
             }
         } else {
