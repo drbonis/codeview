@@ -184,3 +184,10 @@ const char *tree_key(Tree *t, int k)
         t->sel = t->n - 1;
     return NULL;
 }
+
+const char *tree_selected_file(const Tree *t)
+{
+    if (t->sel < 0 || t->sel >= t->n || t->e[t->sel].is_dir)
+        return NULL;
+    return t->e[t->sel].path;
+}

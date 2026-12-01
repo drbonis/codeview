@@ -116,6 +116,22 @@ static int open_file(const char *path, int line)
     return 1;
 }
 
+/* Show the file selected in the tree without leaving the tree. Skipped
+ * when the open file has unsaved changes, so moving never asks to discard. */
+static void preview_selected(void)
+{
+    const char *path = tree_selected_file(&tree);
+    char err[PATH_MAX + 128];
+    if (!path || (ed.open && !strcmp(path, ed.buf.path)))
+        return;
+    if (ed.open && ed.buf.modified) {
+        ui_msg("Unsaved changes: press Enter to open %s", path);
+        return;
+    }
+    if (ed_open(&ed, path, 0, err, sizeof(err)) != 0)
+        ui_msg("%s", err);
+}
+
 /* ---------- find in the open file ---------- */
 
 typedef struct {
@@ -228,8 +244,8 @@ static const struct {
     {"Ctrl+B", "Show / hide the file list"},
     {"F5", "Reload the file list"},
     {NULL, "File list"},
-    {"Up / Down, PgUp / PgDn", "Move"},
-    {"Enter", "Open file, or open / close folder"},
+    {"Up / Down, PgUp / PgDn", "Move (the selected file is shown on the right)"},
+    {"Enter", "Edit file, or open / close folder"},
     {"Right / Left", "Open folder / close folder or go to parent"},
     {"Tab", "Go to the editor"},
     {NULL, "Popups and prompts"},
@@ -386,11 +402,14 @@ int main(int argc, char **argv)
             if (k == '\t') {
                 focus = FOCUS_EDITOR;
             } else {
+                int old_sel = tree.sel;
                 const char *path = tree_key(&tree, k);
                 if (path) {
                     char copy[PATH_MAX];
                     snprintf(copy, sizeof(copy), "%s", path);
                     open_file(copy, 0);
+                } else if (tree.sel != old_sel) {
+                    preview_selected();
                 }
             }
         } else {

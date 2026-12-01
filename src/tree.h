@@ -23,5 +23,7 @@ void tree_draw(Tree *t, int top, int left, int h, int w, int focused,
                const char *open_path);
 /* Handle a key. Returns the path of a file to open, or NULL. */
 const char *tree_key(Tree *t, int k);
+/* The path of the selected entry if it is a file, or NULL. */
+const char *tree_selected_file(const Tree *t);
 
 #endif
