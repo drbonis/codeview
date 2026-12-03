@@ -20,6 +20,15 @@ typedef struct {
     int view_h;        /* text rows from last draw */
     int scr_y, scr_x;  /* cursor screen position from last draw */
     char search[256];  /* highlighted search text */
+
+    int lang;          /* LANG_* from syntax.h */
+    /* Per-line data, recomputed when the text changes (dirty). Size meta_cap. */
+    unsigned char *synstate; /* syntax state at the start of each line */
+    int *fold_end;           /* fold regions, see fold_compute() */
+    unsigned char *folded;   /* line starts a region that is folded now */
+    int *hidden_by;          /* -1, or the folded line that hides this line */
+    int meta_cap;
+    int dirty;
 } Editor;
 
 /* Open path and go to line (1-based, 0 = keep top). Creates an empty
@@ -29,6 +38,15 @@ void ed_goto(Editor *e, int line, int col);
 void ed_draw(Editor *e, int top, int left, int h, int w);
 void ed_key(Editor *e, int k);
 void ed_set_wrap(Editor *e, int on);
+
+/* Fold or unfold the region at the cursor (the region that starts on the
+ * cursor line, or else the smallest region that contains it). Returns 0
+ * if there is no region there. */
+int ed_fold_toggle(Editor *e);
+/* Fold all regions (fold = 1) or unfold all (fold = 0). In JSON, the
+ * outer regions stay open, so the top-level keys are shown. Returns the
+ * number of regions changed. */
+int ed_fold_all(Editor *e, int fold);
 
 /* Find e->search. dir is 1 (forward) or -1 (backward). If skip_current
  * is set, a match at the cursor is not counted. Wraps at the file end.

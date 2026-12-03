@@ -239,6 +239,10 @@ static const struct {
     {"Ctrl+L", "Go to line"},
     {"Ctrl+S", "Save"},
     {"Ctrl+E", "Line wrap on / off"},
+    {NULL, "Folding (JSON and Python)"},
+    {"F6 / Ctrl+O", "Fold / unfold the block at the cursor"},
+    {"F7 / Ctrl+Y", "Fold all (JSON: the top-level keys stay visible)"},
+    {"F8 / Ctrl+A", "Unfold all"},
     {"Ctrl+W", "Quit (asks if there are unsaved changes)"},
     {NULL, "Panels"},
     {"Ctrl+T", "Switch focus: file list / editor"},
@@ -386,6 +390,15 @@ int main(int argc, char **argv)
         } else if (k == CTRL('e')) {
             ed_set_wrap(&ed, !ed.wrap);
             ui_msg("Line wrap %s", ed.wrap ? "on" : "off");
+        } else if (k == FK(KEY_F(6)) || k == CTRL('o')) {
+            if (!ed_fold_toggle(&ed))
+                ui_msg("Nothing to fold here");
+        } else if (k == FK(KEY_F(7)) || k == CTRL('y')) {
+            if (ed.open)
+                ui_msg(ed_fold_all(&ed, 1) ? "Folded all" : "Nothing to fold");
+        } else if (k == FK(KEY_F(8)) || k == CTRL('a')) {
+            if (ed.open)
+                ui_msg(ed_fold_all(&ed, 0) ? "Unfolded all" : "Nothing to unfold");
         } else if (k == CTRL('t')) {
             if (focus == FOCUS_EDITOR) {
                 show_tree = 1;

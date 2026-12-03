@@ -31,6 +31,14 @@ void ui_init(void)
         init_pair(CP_PATH, COLOR_MAGENTA, -1);
         init_pair(CP_DIM, COLOR_CYAN, -1);
         init_pair(CP_TITLE, COLOR_BLACK, COLOR_GREEN);
+        init_pair(CP_KEYWORD, COLOR_BLUE, -1);
+        init_pair(CP_STRING, COLOR_GREEN, -1);
+        init_pair(CP_NUMBER, COLOR_MAGENTA, -1);
+        init_pair(CP_COMMENT, COLOR_CYAN, -1);
+        init_pair(CP_KEY, COLOR_BLUE, -1);
+        init_pair(CP_CONST, COLOR_RED, -1);
+        init_pair(CP_DECORATOR, COLOR_YELLOW, -1);
+        init_pair(CP_FUNC, COLOR_YELLOW, -1);
     }
 }
 
@@ -112,12 +120,12 @@ void ui_clear_msg(void)
 void ui_draw_text(int y, int x, int width, const char *s, int len, int coloff,
                   const char *hl, int icase, attr_t base, attr_t hl_attr)
 {
-    ui_draw_text_range(y, x, width, s, len, 0, len, coloff, hl, icase, base, hl_attr);
+    ui_draw_text_range(y, x, width, s, len, 0, len, coloff, hl, icase, base, NULL, hl_attr);
 }
 
 void ui_draw_text_range(int y, int x, int width, const char *s, int len, int from,
                         int to, int coloff, const char *hl, int icase, attr_t base,
-                        attr_t hl_attr)
+                        const attr_t *attrs, attr_t hl_attr)
 {
     unsigned char *mark = NULL;
     int qlen = hl ? (int)strlen(hl) : 0;
@@ -141,7 +149,7 @@ void ui_draw_text_range(int y, int x, int width, const char *s, int len, int fro
         }
         if (v - coloff >= width)
             break;
-        attrset(mark && mark[i] ? hl_attr : base);
+        attrset(mark && mark[i] ? hl_attr : attrs ? attrs[i] : base);
         utf8_decode(s, len, i, &cp);
         int sx = x + v - coloff;
         if (cp == '\t' || v < coloff || v + w - coloff > width) {

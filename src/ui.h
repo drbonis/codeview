@@ -18,6 +18,14 @@ enum {
     CP_PATH,
     CP_DIM,
     CP_TITLE,
+    CP_KEYWORD,
+    CP_STRING,
+    CP_NUMBER,
+    CP_COMMENT,
+    CP_KEY,
+    CP_CONST,
+    CP_DECORATOR,
+    CP_FUNC,
 };
 
 void ui_init(void);
@@ -38,10 +46,11 @@ void ui_clear_msg(void);
 void ui_draw_text(int y, int x, int width, const char *s, int len, int coloff,
                   const char *hl, int icase, attr_t base, attr_t hl_attr);
 /* Same, but draw only the bytes from..to of s. Matches are still found in
- * the whole line, so a match cut by a wrapped row stays highlighted. */
+ * the whole line, so a match cut by a wrapped row stays highlighted.
+ * If attrs is not NULL, attrs[i] is used instead of base for byte i. */
 void ui_draw_text_range(int y, int x, int width, const char *s, int len, int from,
                         int to, int coloff, const char *hl, int icase, attr_t base,
-                        attr_t hl_attr);
+                        const attr_t *attrs, attr_t hl_attr);
 
 /* Edit a one-line text field. Returns 1 if the key changed the text.
  * If *replace is set, the first typed character replaces the old text. */
